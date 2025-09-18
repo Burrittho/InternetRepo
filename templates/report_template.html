@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte diario de internet en farmacias {{ fecha }}</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; color: #2c3e50;">
+    
+    <!-- Main Container -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; padding: 20px 0;">
+        <tr>
+            <td align="center">
+                <table width="800" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border: 1px solid #dee2e6; max-width: 800px;">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #343a40; color: #ffffff; padding: 30px; text-align: center;">
+                            <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">
+                                REPORTE DIARIO ESTADO DE INTERNET - {{ cambios }}
+                            </h1>
+                            <p style="margin: 10px 0 0 0; font-size: 16px; color: #adb5bd;">
+                                Fecha: {{ fecha }}
+                            </p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Warning Section -->
+                    <tr>
+                        <td style="padding: 25px; background-color: #fff3cd; border-left: 4px solid #ffc107;">
+                            <h3 style="margin: 0 0 15px 0; color: #856404; font-size: 16px; font-weight: 600;">
+                                NOTA IMPORTANTE:
+                            </h3>
+                            <ul style="margin-bottom: 0; margin: 0; padding-left: 20px; color: #856404; line-height: 1.6;">
+                                <li>Esta revisión se hace de manera automática y requiere de una validación manual.</li>
+                                <li>El reporte tiene como fin tener un punto de partida para identificar posibles fallas en las conexiones de internet de las sucursales.</li>
+                                <li>Antes de reportar asegúrese de validar la información. La mayoría de los estados de "Verificar" se debe a que el comando que se encarga de esto no logra encontrar al proveedor por medio del trazado se sugiere configurar en PPPOE o Bridge para obtener mejores resultados.</li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- Spacer -->
+                    <tr>
+                        <td style="height: 20px; background-color: #ffffff;"></td>
+                    </tr>
+                    
+                    <!-- Sin Conexión Section -->
+                    {% if data.sin_conexion %}
+                    <tr>
+                        <td style="padding: 0;">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="background-color: #dc3545; color: #ffffff; padding: 15px 25px; font-size: 18px; font-weight: 600;">
+                                        SUCURSALES SIN CONEXIÓN ({{ data.sin_conexion|length }})
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    {% for sucursal in data.sin_conexion %}
+                    <tr>
+                        <td style="padding: 25px; border-bottom: 1px solid #dee2e6;">
+                            <!-- Sucursal Name -->
+                            <h3 style="margin: 0 0 20px 0; color: #495057; font-size: 18px; font-weight: 600; border-bottom: 2px solid #dee2e6; padding-bottom: 10px;">
+                                {{ sucursal.name }}
+                                {% if sucursal.tag == 'Persistente' %}
+                                <span style="background-color: #17a2b8; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; margin-left: 10px;">PERSISTENTE</span>
+                                {% elif sucursal.tag == 'Nueva Incidencia' %}
+                                <span style="background-color: #fd7e14; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; margin-left: 10px;">NUEVA INCIDENCIA</span>
+                                {% endif %}
+                            </h3>
+
+                            <!-- Address -->
+                            <p style="margin: 0 0 20px 0; padding: 10px; background-color: #e9ecef; border-left: 3px solid #6c757d; color: #495057; font-style: italic;">
+                                <strong>Dirección:</strong> {{ sucursal.direccion or 'No disponible' }}
+                            </p>
+
+                            <!-- Connections Table -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="border: 1px solid #dee2e6; margin-bottom: 20px;">
+                                <thead>
+                                    <tr style="background-color: #495057;">
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Proveedor</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Interfaz</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Tipo</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">IP</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600;">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.proveedor1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.interfaz1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.tipo1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.ip1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">
+                                            {% if sucursal.trazado1 and sucursal.trazado1.lower() == 'sin conexion' %}
+                                            <span style="background-color: #dc3545; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 }}</span>
+                                            {% elif sucursal.trazado1 and sucursal.trazado1.lower() == 'verificar' %}
+                                            <span style="background-color: #ffc107; color: #000000; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 }}</span>
+                                            {% else %}
+                                            <span style="background-color: #28a745; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 or 'N/A' }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr style="background-color: #ffffff;">
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.proveedor2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.interfaz2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.tipo2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.ip2 or 'N/A' }}</td>
+                                        <td style="padding: 10px;">
+                                            {% if sucursal.trazado2 and sucursal.trazado2.lower() == 'sin conexion' %}
+                                            <span style="background-color: #dc3545; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 }}</span>
+                                            {% elif sucursal.trazado2 and sucursal.trazado2.lower() == 'verificar' %}
+                                            <span style="background-color: #ffc107; color: #000000; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 }}</span>
+                                            {% else %}
+                                            <span style="background-color: #28a745; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 or 'N/A' }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            
+                            <!-- Accounts Section -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9fa; border: 1px solid #dee2e6; margin-bottom: 15px;">
+                                <tr>
+                                    <td style="background-color: #6c757d; color: #ffffff; padding: 10px; font-weight: 600;">
+                                        CUENTAS PARA REPORTAR
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 15px;">
+                                        <p style="margin: 0 0 10px 0; line-height: 1.5;">
+                                            <strong>{{ sucursal.proveedor_primario or 'N/A' }}:</strong>
+                                            {% if sucursal.cuenta_primario %} {{ sucursal.cuenta_primario }}{% endif %}
+                                            {% if sucursal.Instalacion_primario %} - {{ sucursal.Instalacion_primario }}{% endif %}
+                                        </p>
+                                        <p style="margin: 0; line-height: 1.5;">
+                                            <strong>{{ sucursal.proveedor_secundario or 'N/A' }}:</strong>
+                                            {% if sucursal.cuenta_secundario %} {{ sucursal.cuenta_secundario }}{% endif %}
+                                            {% if sucursal.Instalacion_secundario %} - {{ sucursal.Instalacion_secundario }}{% endif %}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Verificar Section -->
+                    {% if data.verificar %}
+                    <tr>
+                        <td style="padding: 0;">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="background-color: #ffc107; color: #000000; padding: 15px 25px; font-size: 18px; font-weight: 600;">
+                                        SUCURSALES A VERIFICAR ({{ data.verificar|length }})
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    {% for sucursal in data.verificar %}
+                    <tr>
+                        <td style="padding: 25px; border-bottom: 1px solid #dee2e6;">
+                            <!-- Sucursal Name -->
+                            <h3 style="margin: 0 0 20px 0; color: #495057; font-size: 18px; font-weight: 600; border-bottom: 2px solid #dee2e6; padding-bottom: 10px;">
+                                {{ sucursal.name }}
+                                {% if sucursal.tag == 'Persistente' %}
+                                <span style="background-color: #17a2b8; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; margin-left: 10px;">PERSISTENTE</span>
+                                {% elif sucursal.tag == 'Nueva Incidencia' %}
+                                <span style="background-color: #fd7e14; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; margin-left: 10px;">NUEVA INCIDENCIA</span>
+                                {% endif %}
+                            </h3>
+                            
+                            <!-- Connections Table -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="border: 1px solid #dee2e6;">
+                                <thead>
+                                    <tr style="background-color: #495057;">
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Proveedor</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Interfaz</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">Tipo</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600; border-right: 1px solid #6c757d;">IP</th>
+                                        <th style="padding: 12px; color: #ffffff; text-align: left; font-weight: 600;">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.proveedor1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.interfaz1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.tipo1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">{{ sucursal.ip1 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">
+                                            {% if sucursal.trazado1 and sucursal.trazado1.lower() == 'sin conexion' %}
+                                            <span style="background-color: #dc3545; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 }}</span>
+                                            {% elif sucursal.trazado1 and sucursal.trazado1.lower() == 'verificar' %}
+                                            <span style="background-color: #ffc107; color: #000000; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 }}</span>
+                                            {% else %}
+                                            <span style="background-color: #28a745; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado1 or 'N/A' }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr style="background-color: #ffffff;">
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.proveedor2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.interfaz2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.tipo2 or 'N/A' }}</td>
+                                        <td style="padding: 10px; border-right: 1px solid #dee2e6;">{{ sucursal.ip2 or 'N/A' }}</td>
+                                        <td style="padding: 10px;">
+                                            {% if sucursal.trazado2 and sucursal.trazado2.lower() == 'sin conexion' %}
+                                            <span style="background-color: #dc3545; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 }}</span>
+                                            {% elif sucursal.trazado2 and sucursal.trazado2.lower() == 'verificar' %}
+                                            <span style="background-color: #ffc107; color: #000000; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 }}</span>
+                                            {% else %}
+                                            <span style="background-color: #28a745; color: #ffffff; padding: 4px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase;">{{ sucursal.trazado2 or 'N/A' }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Instructions Section -->
+                    <tr>
+                        <td style="padding: 25px; background-color: #f8f9fa; border-top: 1px solid #dee2e6;">
+                            <h3 style="margin: 0 0 20px 0; color: #495057; font-size: 18px; font-weight: 600;">
+                                INSTRUCCIONES PARA REPORTAR
+                            </h3>
+                            
+                            <table width="100%" cellpadding="0" cellspacing="0" style="border: 1px solid #dee2e6;">
+                                <tr style="background-color: #ffffff;">
+                                    <td style="padding: 15px; border-bottom: 1px solid #dee2e6;">
+                                        <strong>Para reportar Telnor:</strong> Marcar ext 44011 → Opción 1 → Opción 2
+                                    </td>
+                                </tr>
+                                <tr style="background-color: #f8f9fa;">
+                                    <td style="padding: 15px; border-bottom: 1px solid #dee2e6;">
+                                        <strong>Para reportar TotalPlay:</strong> Marcar ext 44025 → Opción 2
+                                    </td>
+                                </tr>
+                                <tr style="background-color: #ffffff;">
+                                    <td style="padding: 15px;">
+                                        <strong>Para reportar Konecta:</strong> Marcar ext 44007 → Comentar a asesor número de farmacia
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #343a40; color: #adb5bd; padding: 20px; text-align: center; font-size: 12px; line-height: 1.5;">
+                            <strong style="color: #ffffff;">AVISO DE CONFIDENCIALIDAD:</strong><br>
+                            La información contenida en este informe es propiedad de Operadora Farmacéutica de Baja California S. de R.L. de C.V. y tiene carácter confidencial. Queda estrictamente prohibida su distribución, reproducción o divulgación a terceros sin autorización expresa.
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+    
+</body>
+</html>

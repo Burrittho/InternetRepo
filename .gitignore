@@ -169,6 +169,8 @@ cython_debug/
 .env.production
 
 # Storage files with potential sensitive data
+storage/*.json
+storage/backup/
 
 # Log files
 *.log
